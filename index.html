@@ -697,6 +697,17 @@
     <!-- ==================== 1. トピック選択画面 ==================== -->
     <section id="topicScreen" class="screen" aria-label="トピック選択画面">
       <div class="topic-list">
+        <button id="eiken1TopicBtn" type="button" class="topic-card">
+          <div>
+            <div class="topic-name">英検1級（10語）</div>
+            <div class="topic-counts">
+              <span class="badge-ok">○ <span id="eiken1OkCount">0</span></span>
+              <span class="badge-ng">× <span id="eiken1NgCount">10</span></span>
+            </div>
+          </div>
+          <span class="topic-chevron">›</span>
+        </button>
+
         <button id="eikenTopicBtn" type="button" class="topic-card">
           <div>
             <div class="topic-name">英検準1級（50語）</div>
@@ -773,6 +784,22 @@
   <script>
     (function () {
       "use strict";
+
+      // =========================================================================
+      // 0. 英検1級（10語・意味の近い順）
+      // =========================================================================
+      const EIKEN1_RAW = [
+        "ephemeral|つかの間の、短命な",
+        "ubiquitous|至る所にある、遍在する",
+        "esoteric|難解な、奥深い",
+        "ambivalent|相反する感情を抱いた",
+        "fastidious|細部にこだわる、潔癖な",
+        "magnanimous|寛大な、度量の大きい",
+        "exacerbate|悪化させる",
+        "ameliorate|改善する",
+        "ostentatious|見せびらかす、派手な",
+        "sycophant|おべっか使い、ごますり"
+      ].join("\n");
 
       // =========================================================================
       // 1. 英検準1級（50語・意味の近い順：増減・変化 → 評価・批判 → 論理・証明 → 規則・権限 → 感情・行動）
@@ -1231,6 +1258,12 @@
       }
 
       const TOPIC_DATA = {
+        eiken1: {
+          key: "eiken1",
+          title: "英検1級",
+          storageKey: "vocab_status_eiken1_10_semantic_v1",
+          words: parseRawWords(EIKEN1_RAW, "eiken1")
+        },
         eiken: {
           key: "eiken",
           title: "英検準1級",
@@ -1257,8 +1290,9 @@
       // アプリ状態（既定はすべて 'unknown' = ×）
       const state = {
         screen: "topics", // 'topics' | 'menu' | 'study'
-        topicKey: "eiken",
+        topicKey: "eiken1",
         statusByTopic: {
+          eiken1: {},
           eiken: {},
           ielts: {},
           slang: {}
@@ -1287,9 +1321,12 @@
         topicScreen: document.getElementById("topicScreen"),
         menuScreen: document.getElementById("menuScreen"),
         studyScreen: document.getElementById("studyScreen"),
+        eiken1TopicBtn: document.getElementById("eiken1TopicBtn"),
         eikenTopicBtn: document.getElementById("eikenTopicBtn"),
         ieltsTopicBtn: document.getElementById("ieltsTopicBtn"),
         slangTopicBtn: document.getElementById("slangTopicBtn"),
+        eiken1OkCount: document.getElementById("eiken1OkCount"),
+        eiken1NgCount: document.getElementById("eiken1NgCount"),
         eikenOkCount: document.getElementById("eikenOkCount"),
         eikenNgCount: document.getElementById("eikenNgCount"),
         ieltsOkCount: document.getElementById("ieltsOkCount"),
@@ -1537,6 +1574,10 @@
 
       // ==================== 1. トピック選択画面描画 ====================
       function renderTopicScreen() {
+        const ek1 = getTopicCounts("eiken1");
+        dom.eiken1OkCount.textContent = String(ek1.known);
+        dom.eiken1NgCount.textContent = String(ek1.unknown);
+
         const ek = getTopicCounts("eiken");
         dom.eikenOkCount.textContent = String(ek.known);
         dom.eikenNgCount.textContent = String(ek.unknown);
@@ -1835,10 +1876,10 @@
         dom.soundToggleBtn.addEventListener("click", () => {
           state.soundEnabled = !state.soundEnabled;
           dom.soundToggleBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
-          dom.soundToggleBtn.classList.toggle("muted", !state.soundEnabled);
-          if (state.soundEnabled) {
-            playFlipSound(true);
-          }
+        dom.eiken1TopicBtn.addEventListener("click", () => {
+          state.topicKey = "eiken1";
+          state.listFilter = "all";
+          switchScreen("menu");
         });
 
         dom.eikenTopicBtn.addEventListener("click", () => {
