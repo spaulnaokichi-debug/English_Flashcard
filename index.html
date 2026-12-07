@@ -171,7 +171,7 @@
       flex-direction: column;
       padding: 12px 14px;
       gap: 10px;
-      overflow: hidden;
+      overflow-y: auto;
     }
 
     /* ==================== 1. トピック選択画面 ==================== */
@@ -458,6 +458,10 @@
     }
 
     /* ==================== 3. フラッシュカード画面 ==================== */
+    #studyScreen {
+      overflow: hidden;
+    }
+
     .cards-grid {
       flex: 1;
       min-height: 0;
@@ -805,7 +809,6 @@
       // 1. 英検準1級（50語・意味の近い順：増減・変化 → 評価・批判 → 論理・証明 → 規則・権限 → 感情・行動）
       // =========================================================================
       const EIKEN_RAW = [
-        // 増減・変化（10語）
         "surge|急増する",
         "escalate|段階的に拡大する",
         "proliferate|急増する、拡散する",
@@ -816,7 +819,6 @@
         "subside|静まる、減少する",
         "revive|復活させる",
         "abolish|廃止する",
-        // 評価・批判（10語）
         "endorse|支持する、推奨する",
         "commend|称賛する",
         "revere|深く尊敬する",
@@ -827,7 +829,6 @@
         "detrimental|有害な",
         "obsolete|時代遅れの、廃れた",
         "mediocre|並みの、平凡な",
-        // 論理・証明（10語）
         "substantiate|実証する、裏付ける",
         "corroborate|裏付ける、確証する",
         "deduce|推論する",
@@ -838,7 +839,6 @@
         "refute|反証する、論破する",
         "coherent|首尾一貫した",
         "valid|妥当な、有効な",
-        // 規則・権限（10語）
         "mandate|権限、命令する",
         "decree|法令、布告する",
         "comply|従う、遵守する",
@@ -849,7 +849,6 @@
         "arbitrary|任意の、独断的な",
         "coerce|強制する",
         "sanction|制裁、認可",
-        // 感情・行動（10語）
         "reluctant|気が進まない",
         "apprehensive|不安な、懸念して",
         "indifferent|無関心な",
@@ -866,7 +865,6 @@
       // 2. IELTS（50語・意味の近い順：学術・分析 → 社会・経済 → 環境・科学 → 傾向・変化 → 議論・合意）
       // =========================================================================
       const IELTS_RAW = [
-        // 学術・分析（10語）
         "hypothesis|仮説",
         "methodology|方法論",
         "criterion|基準、規範",
@@ -877,7 +875,6 @@
         "correlation|相関関係",
         "anomaly|異常、変則",
         "synthesis|統合、総合",
-        // 社会・経済（10語）
         "infrastructure|社会基盤、インフラ",
         "urbanization|都市化",
         "demographic|人口統計の",
@@ -888,7 +885,6 @@
         "commodity|商品、日用品",
         "tariff|関税",
         "recession|景気後退、不況",
-        // 環境・科学（10語）
         "ecosystem|生態系",
         "biodiversity|生物多様性",
         "sustainable|持続可能な",
@@ -899,7 +895,6 @@
         "erosion|浸食、衰退",
         "depletion|枯渇、消耗",
         "mitigate|緩和する、軽減する",
-        // 傾向・変化（10語）
         "trajectory|軌道、推移",
         "surge|急増する、急騰",
         "stagnate|停滞する",
@@ -910,7 +905,6 @@
         "unprecedented|前例のない",
         "inevitable|避けられない",
         "marginal|わずかな、周辺的な",
-        // 議論・合意（10語）
         "advocate|提唱する、擁護者",
         "proponent|支持者、提案者",
         "skeptical|懐疑的な",
@@ -927,7 +921,6 @@
       // 3. 英語スラング（300語・意味の近い順：10カテゴリ×各30語）
       // =========================================================================
       const SLANG_RAW = [
-        // 1. 最高・称賛（30語）
         "lit|最高に盛り上がっている",
         "fire|めちゃくちゃかっこいい、最高",
         "dope|イケてる、最高",
@@ -958,7 +951,6 @@
         "legend|伝説級にすごい人",
         "badass|最高にかっこいい人",
         "icon|憧れの存在、カリスマ",
-        // 2. 最悪・批判（30語）
         "suck|最悪である、下手である",
         "lame|ダサい、つまらない",
         "cringe|痛々しい、見ていて恥ずかしい",
@@ -989,7 +981,6 @@
         "petty|器が小さい、根に持つ",
         "snob|気取り屋",
         "karen|クレーマー気質の人",
-        // 3. 驚き・衝撃（30語）
         "no way|まさか、ありえない",
         "for real|マジで、本当に",
         "bruh|おいおい、マジかよ",
@@ -1020,7 +1011,6 @@
         "dang|ちぇっ、すごいな",
         "gosh|おやまあ、なんてことだ",
         "good grief|やれやれ、まったく",
-        // 4. 感情・メンタル（30語）
         "chill|まったりする、冷静な",
         "hyped|ワクワクして興奮した",
         "stoked|大興奮した、超嬉しい",
@@ -1051,7 +1041,6 @@
         "paranoia|被害妄想、疑心暗鬼",
         "awkward|気まずい",
         "cringey|気恥ずかしい",
-        // 5. 疲労・ストレス（30語）
         "beat|くたくたに疲れた",
         "knackered|くたくたに疲れた",
         "shattered|ヘトヘトに疲れた",
@@ -1082,7 +1071,6 @@
         "swamped|仕事などで手一杯の",
         "snowed under|仕事に埋もれている",
         "at wit's end|途方に暮れて",
-        // 6. お金・仕事（30語）
         "broke|金欠の、一文無しの",
         "loaded|大金持ちの",
         "bread|お金、稼ぎ",
@@ -1113,7 +1101,6 @@
         "day job|本業",
         "side hustle|副業",
         "slack off|サボる、手を抜く",
-        // 7. 恋愛・人間関係（30語）
         "crush|片思いの相手",
         "bestie|大親友",
         "homie|地元の仲間、親友",
@@ -1144,7 +1131,6 @@
         "green flag|安心できる良いサイン",
         "ick|急に冷めるポイント",
         "breadcrumbing|気を持たせる連絡だけすること",
-        // 8. 会話・相槌（30語）
         "bet|了解、いいね、間違いない",
         "my bad|ごめん、私のミス",
         "no worries|大丈夫、気にしないで",
@@ -1175,7 +1161,6 @@
         "fyi|参考までに",
         "brb|すぐ戻る",
         "ttyl|またあとで話そう",
-        // 9. SNS・ネットスラング（30語）
         "flex|自慢する、見せびらかす",
         "clout|影響力、知名度",
         "stan|熱狂的なファン、推す",
@@ -1206,7 +1191,6 @@
         "shadowban|密かに表示制限されること",
         "ratio|リプライのいいね数が元投稿を上回ること",
         "doomscroll|暗いニュースを延々と見続けること",
-        // 10. 行動・トラブル（30語）
         "bail|ドタキャンする、抜け出す",
         "ditch|すっぽかす、捨てる",
         "flake|ドタキャンする人",
@@ -1373,7 +1357,6 @@
           const now = audioCtx.currentTime;
           const duration = 0.065;
 
-          // 軽い紙擦れノイズ
           const bufferSize = Math.floor(audioCtx.sampleRate * duration);
           const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const data = buffer.getChannelData(0);
@@ -1413,7 +1396,6 @@
 
         try {
           window.speechSynthesis.cancel();
-          // 括弧内の補足（例: "fr|マジで（for real）" の英語側や記号）を整理して自然に発音
           const cleanText = text.replace(/\(.*?\)/g, "").trim();
           if (!cleanText) return;
 
@@ -1876,6 +1858,9 @@
         dom.soundToggleBtn.addEventListener("click", () => {
           state.soundEnabled = !state.soundEnabled;
           dom.soundToggleBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+          dom.soundToggleBtn.classList.toggle("muted", !state.soundEnabled);
+        });
+
         dom.eiken1TopicBtn.addEventListener("click", () => {
           state.topicKey = "eiken1";
           state.listFilter = "all";
