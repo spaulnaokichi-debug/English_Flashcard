@@ -377,6 +377,28 @@
     .word-info {
       min-width: 0;
       flex: 1;
+      cursor: pointer;
+    }
+
+    .word-en-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-speak-btn {
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      padding: 0 3px;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mini-speak-btn:active {
+      transform: scale(0.9);
     }
 
     .word-en {
@@ -502,6 +524,30 @@
 
     .card-side.front {
       background: #ffffff;
+    }
+
+    .card-speak-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      border: none;
+      background: rgba(0, 122, 255, 0.08);
+      color: var(--blue);
+      border-radius: 999px;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .card-speak-btn:active {
+      background: rgba(0, 122, 255, 0.2);
+      transform: scale(0.92);
     }
 
     .card-side.back {
@@ -1323,6 +1369,36 @@
         }
       }
 
+      // 英語発音の読み上げ（Web Speech API）
+      function speakEnglish(text) {
+        if (!state.soundEnabled) return;
+        if (!("speechSynthesis" in window)) return;
+
+        try {
+          window.speechSynthesis.cancel();
+          // 括弧内の補足（例: "fr|マジで（for real）" の英語側や記号）を整理して自然に発音
+          const cleanText = text.replace(/\(.*?\)/g, "").trim();
+          if (!cleanText) return;
+
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = "en-US";
+          utter.rate = 0.95;
+
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice =
+            voices.find((v) => v.lang === "en-US" && v.localService) ||
+            voices.find((v) => v.lang.startsWith("en-US")) ||
+            voices.find((v) => v.lang.startsWith("en"));
+          if (enVoice) {
+            utter.voice = enVoice;
+          }
+
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          // 読み上げ非対応環境では無視
+        }
+      }
+
       function getTopicCounts(topicKey) {
         const words = TOPIC_DATA[topicKey].words;
         const map = state.statusByTopic[topicKey];
@@ -1509,6 +1585,10 @@
 
           const info = document.createElement("div");
           info.className = "word-info";
+          info.addEventListener("click", () => speakEnglish(w.en));
+
+          const enRow = document.createElement("div");
+          enRow.className = "word-en-row";
 
           const enDiv = document.createElement("div");
           enDiv.className = "word-en";
@@ -1518,11 +1598,24 @@
           enDiv.appendChild(idxSpan);
           enDiv.appendChild(document.createTextNode(w.en));
 
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "mini-speak-btn";
+          speakBtn.textContent = "🔈";
+          speakBtn.setAttribute("aria-label", `${w.en} を発音`);
+          speakBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakEnglish(w.en);
+          });
+
+          enRow.appendChild(enDiv);
+          enRow.appendChild(speakBtn);
+
           const jaDiv = document.createElement("div");
           jaDiv.className = "word-ja";
           jaDiv.textContent = w.ja;
 
-          info.appendChild(enDiv);
+          info.appendChild(enRow);
           info.appendChild(jaDiv);
 
           const toggles = document.createElement("div");
@@ -1619,6 +1712,17 @@
           enEl.textContent = word.en;
           frontSide.appendChild(enEl);
 
+          const cardSpeakBtn = document.createElement("button");
+          cardSpeakBtn.type = "button";
+          cardSpeakBtn.className = "card-speak-btn";
+          cardSpeakBtn.textContent = "🔈";
+          cardSpeakBtn.setAttribute("aria-label", `${word.en} を発音`);
+          cardSpeakBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakEnglish(word.en);
+          });
+          frontSide.appendChild(cardSpeakBtn);
+
           const backSide = document.createElement("div");
           backSide.className = "card-side back";
           const jaEl = document.createElement("div");
@@ -1639,6 +1743,7 @@
               state.flippedIds.add(word.id);
               face.classList.add("is-flipped");
               playFlipSound(true);
+              speakEnglish(word.en);
             }
           });
 
